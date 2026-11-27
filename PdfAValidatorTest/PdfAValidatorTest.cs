@@ -149,7 +149,7 @@ namespace CodeuctivityTest
             Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.InRange(result.Jobs.Job.ValidationReport.Details.FailedRules, 1, 1);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.7.11");
-            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema.");
+            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema");
         }
 
         [Fact]
