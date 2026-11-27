@@ -11,12 +11,12 @@ using Xunit;
 namespace CodeuctivityWebApiTest
 {
     // Note: not passing using wsl
-    public class IntegrativeTests : IClassFixture<WebApplicationFactory<Startup>>
+    public class IntegrativeTests : IClassFixture<PdfAValidatorWebApiTestFactory<Startup>>
     {
         private const string baseUrl = "http://localhost";
-        private readonly WebApplicationFactory<Startup> _factory;
+        private readonly PdfAValidatorWebApiTestFactory<Startup> _factory;
 
-        public IntegrativeTests(WebApplicationFactory<Startup> factory)
+        public IntegrativeTests(PdfAValidatorWebApiTestFactory<Startup> factory)
         {
             _factory = factory;
         }
