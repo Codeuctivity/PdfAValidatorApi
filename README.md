@@ -60,8 +60,11 @@ sudo update-alternatives --config java
 
 ## Development dependencies
 
-### Setup .net sdk ubuntu 22.04
+### Setup .NET 10 SDK on Ubuntu
 
 ```bash
-sudo apt install dotnet6
+# Ubuntu 24.04 needs the backports PPA first: sudo add-apt-repository ppa:dotnet/backports
+sudo apt install dotnet-sdk-10.0
 ```
+
+The build downloads and installs veraPDF (see `VeraPdfVersion` in `PdfAValidator/PdfAValidator.csproj`), so a Java runtime must be on the `PATH` or set via `JAVA_HOME` when building.
