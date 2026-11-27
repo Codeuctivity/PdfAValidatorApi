@@ -73,9 +73,17 @@ jobs:
       - name: Restore executable bits lost in the artifact
         if: runner.os != 'Windows'
         run: chmod +x PdfAValidatorTest/bin/Release/net10.0/TestExecutables/*.sh
+      # WebApplicationFactory reads build-machine paths from the test output. The content root is overridden via
+      # ASPNETCORE_TEST_CONTENTROOT_PDFAVALIDATORWEBAPI (see test step), and the static web assets manifest
+      # (absolute obj/... paths, not needed by any test) is removed so it isn't loaded.
+      - name: Remove build-machine static web assets manifest
+        shell: bash
+        run: rm -f PdfAValidatorWebApiTest/bin/Release/net10.0/*.staticwebassets.runtime.json
       - name: Test PdfAValidator
         run: dotnet test PdfAValidatorTest/bin/Release/net10.0/PdfAValidatorTest.dll --verbosity normal
       - name: Test PdfAValidatorWebApi
+        env:
+          ASPNETCORE_TEST_CONTENTROOT_PDFAVALIDATORWEBAPI: ${{ github.workspace }}/PdfAValidatorWebApi
         run: dotnet test PdfAValidatorWebApiTest/bin/Release/net10.0/PdfAValidatorWebApiTest.dll --verbosity normal
 
   deployRelease:
