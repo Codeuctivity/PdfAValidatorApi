@@ -39,10 +39,6 @@ Sample - e.g. use it in your unit test to check [PDF meta data](https://docs.ver
  }
 ```
 
-## Demo OpenApi - PdfAValidatorWebApi
-
-Give <https://pdfavalidator.azurewebsites.net> a try, but don't be disappointed if it is off-line. The demo azure account is running on limited budget.
-
 ## Dependencies
 
 ### Windows
