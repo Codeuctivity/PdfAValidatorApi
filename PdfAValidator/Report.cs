@@ -332,6 +332,7 @@ namespace Codeuctivity
         /// this property only exists so that both names deserialize into <see cref="TaskResult"/>.
         /// </summary>
         [XmlElement(ElementName = "taskException")]
+        [System.Text.Json.Serialization.JsonIgnore]
         [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         public TaskResult TaskException { get => TaskResult; set => TaskResult = value; }
 
