@@ -378,7 +378,7 @@ namespace Codeuctivity
                     {
                         // took from https://adoptopenjdk.net/releases.html?variant=openjdk8&jvmVariant=hotspot#x64_win
                         ExtractBinaryFromManifest("Codeuctivity.Java.zip"),
-                        // Downloaded from https://verapdf.org/software/ - verapdf-greenfield-1.22.3 - version seems to be out of sync compared to https://github.com/veraPDF/veraPDF-library/releases/ (latest there is v1.22.2)
+                        // Built at compile time from the official veraPDF installer, see VeraPdfVersion / PrepareVeraPdf in PdfAValidator.csproj
                         ExtractBinaryFromManifest("Codeuctivity.VeraPdf.zip")
                     };
 
