@@ -10,11 +10,11 @@ namespace CodeuctivityWebApiTest
         {
             // see https://docs.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-3.1 for things you could place here
 
-            // CI builds once and runs these tests on other machines. The generated *.staticwebassets.runtime.json
-            // holds absolute paths of the build machine (e.g. obj/Release/net10.0/compressed/), which don't exist
-            // there. Pointing the setting to a non-existing manifest makes ASP.NET Core skip static web assets;
-            // no test needs them.
-            builder?.UseSetting(WebHostDefaults.StaticWebAssetsKey, System.IO.Path.Combine(System.AppContext.BaseDirectory, "static-web-assets-disabled-for-tests.json"));
+            // CI builds once and runs these tests on other machines. In the Development environment ASP.NET Core
+            // loads *.staticwebassets.runtime.json, which holds absolute paths of the build machine (e.g.
+            // obj/Release/net10.0/compressed/) that don't exist there. No test needs static web assets or
+            // Development-only behaviour, so run the test host in its own environment.
+            builder?.UseEnvironment("Testing");
 
             builder?.ConfigureServices(services =>
         {
