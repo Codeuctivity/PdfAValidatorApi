@@ -2,6 +2,8 @@
 
   <PropertyGroup>
 	<TargetFrameworks>net10.0</TargetFrameworks>
+	<Version Condition="'$(CURRENT_VERSION)' != ''">$(CURRENT_VERSION)</Version>
+	<Version Condition="'$(CURRENT_VERSION)' == ''">0.0.1</Version>
 	<AssemblyVersion>$(Version)</AssemblyVersion>
 	<FileVersion>$(Version)</FileVersion>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
