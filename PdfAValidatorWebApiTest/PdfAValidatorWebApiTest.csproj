@@ -30,4 +30,16 @@
   <ItemGroup>
 	<ProjectReference Include="..\PdfAValidatorWebApi\PdfAValidatorWebApi.csproj" />
   </ItemGroup>
+
+  <!--
+	The static web assets manifest copied from PdfAValidatorWebApi holds absolute obj/ paths of the build machine and
+	makes the test host fail when the prebuilt tests run on another machine (CI builds once, tests on three OSes).
+	No test needs static web assets, so drop it from the test output.
+  -->
+  <Target Name="RemoveStaticWebAssetsManifest" AfterTargets="Build">
+	<ItemGroup>
+	  <_StaticWebAssetsManifestToRemove Include="$(OutDir)*.staticwebassets.runtime.json" />
+	</ItemGroup>
+	<Delete Files="@(_StaticWebAssetsManifestToRemove)" />
+  </Target>
 </Project>

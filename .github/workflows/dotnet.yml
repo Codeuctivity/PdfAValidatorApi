@@ -26,14 +26,15 @@ jobs:
         run: dotnet build --configuration Release --no-restore
       - name: Publish WebApi
         run: dotnet publish ./PdfAValidatorWebApi/PdfAValidatorWebApi.csproj --configuration Release --framework net10.0 --no-build -o ./Publish
+      # tar keeps file permissions (e.g. the executable test scripts), which a plain artifact upload drops
+      - name: Pack test binaries
+        run: tar -cf test-binaries.tar PdfAValidatorTest/bin/Release/net10.0 PdfAValidatorWebApiTest/bin/Release/net10.0
       - name: Upload test binaries
         uses: actions/upload-artifact@v7
         with:
           name: test-binaries
           if-no-files-found: error
-          path: |
-            PdfAValidatorTest/bin/Release/net10.0/
-            PdfAValidatorWebApiTest/bin/Release/net10.0/
+          path: test-binaries.tar
       - name: Upload NuGet packages
         uses: actions/upload-artifact@v7
         with:
@@ -58,8 +59,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      # The sources are only needed as content root for the WebApi integration tests (WebApplicationFactory
-      # looks for PdfAValidatorWebApi next to the solution file); nothing is compiled here.
+      # The sources are only needed as content root for the WebApi integration tests (the test factory looks for
+      # PdfAValidatorWebApi next to PdfAValidator.sln); nothing is compiled here.
       - uses: actions/checkout@v7
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -70,20 +71,12 @@ jobs:
         with:
           name: test-binaries
           path: .
-      - name: Restore executable bits lost in the artifact
-        if: runner.os != 'Windows'
-        run: chmod +x PdfAValidatorTest/bin/Release/net10.0/TestExecutables/*.sh
-      # WebApplicationFactory reads build-machine paths from the test output. The content root is overridden via
-      # ASPNETCORE_TEST_CONTENTROOT_PDFAVALIDATORWEBAPI (see test step), and the static web assets manifest
-      # (absolute obj/... paths, not needed by any test) is removed so it isn't loaded.
-      - name: Remove build-machine static web assets manifest
+      - name: Unpack test binaries
         shell: bash
-        run: rm -f PdfAValidatorWebApiTest/bin/Release/net10.0/*.staticwebassets.runtime.json
+        run: tar -xf test-binaries.tar
       - name: Test PdfAValidator
         run: dotnet test PdfAValidatorTest/bin/Release/net10.0/PdfAValidatorTest.dll --verbosity normal
       - name: Test PdfAValidatorWebApi
-        env:
-          ASPNETCORE_TEST_CONTENTROOT_PDFAVALIDATORWEBAPI: ${{ github.workspace }}/PdfAValidatorWebApi
         run: dotnet test PdfAValidatorWebApiTest/bin/Release/net10.0/PdfAValidatorWebApiTest.dll --verbosity normal
 
   deployRelease:
