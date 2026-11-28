@@ -54,6 +54,10 @@ sudo apt install openjdk-11-jre
 sudo update-alternatives --config java
 ```
 
+## Third-party components
+
+This package bundles veraPDF (GPL-3.0-or-later / MPL-2.0) and, for Windows, an OpenJDK 8 JRE (GPL-2.0 with Classpath Exception). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licenses and source code.
+
 ## Development dependencies
 
 ### Setup .NET 10 SDK on Ubuntu

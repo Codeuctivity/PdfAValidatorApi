@@ -3,6 +3,8 @@ env:
   CURRENT_VERSION: 4.0.${{ github.run_number }}
   LAST_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
   DOTNET_VERSION: 10.0.x
+  # Source of the OpenJDK JRE bundled in PdfAValidator/Java.zip (GPL-2.0), attached to every GitHub release
+  JRE_SOURCE_TAG: jdk8u202-b08
 
 on:
   push:
@@ -103,12 +105,14 @@ jobs:
       - name: NugetPush
         run: |
           dotnet nuget push ./packages/*.nupkg --skip-duplicate --api-key ${{ steps.nugetLogin.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+      - name: Download JRE source for the release
+        run: curl -fsSL -o ./openjdk-${{ env.JRE_SOURCE_TAG }}-source.tar.gz https://github.com/AdoptOpenJDK/openjdk-jdk8u/archive/refs/tags/${{ env.JRE_SOURCE_TAG }}.tar.gz
       - name: Github Release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-            gh release create ${{env.CURRENT_VERSION}} ./packages/*.*nupkg --repo ${{ github.repository }} --target ${{ github.sha }} --generate-notes
+            gh release create ${{env.CURRENT_VERSION}} ./packages/*.*nupkg ./openjdk-${{ env.JRE_SOURCE_TAG }}-source.tar.gz --repo ${{ github.repository }} --target ${{ github.sha }} --generate-notes
 
   deployTest:
     if: ${{ github.ref == 'refs/heads/main' }}
@@ -137,12 +141,14 @@ jobs:
       - name: NugetPush
         run: |
           dotnet nuget push ./packages/*.nupkg --skip-duplicate --api-key ${{ steps.nugetLogin.outputs.NUGET_API_KEY }} --source https://apiint.nugettest.org/v3/index.json
+      - name: Download JRE source for the release
+        run: curl -fsSL -o ./openjdk-${{ env.JRE_SOURCE_TAG }}-source.tar.gz https://github.com/AdoptOpenJDK/openjdk-jdk8u/archive/refs/tags/${{ env.JRE_SOURCE_TAG }}.tar.gz
       - name: Github Prerelease
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-            gh release create ${{env.CURRENT_VERSION}} ./packages/*.*nupkg --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --generate-notes
+            gh release create ${{env.CURRENT_VERSION}} ./packages/*.*nupkg ./openjdk-${{ env.JRE_SOURCE_TAG }}-source.tar.gz --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --generate-notes
 
   deployAzure:
     if: ${{ github.ref == 'refs/heads/release' || github.ref == 'refs/heads/AzureAppPublishUsingGithubActions'}}
