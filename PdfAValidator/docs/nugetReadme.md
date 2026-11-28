@@ -36,3 +36,7 @@ Sample - e.g. use it in your unit test to check [PDF meta data](https://docs.ver
      Assert.Equal("LibreOffice 6.1", producerEntry.Value);
  }
 ```
+
+## Third-party components
+
+This package bundles veraPDF (GPL-3.0-or-later / MPL-2.0) and, for Windows, an OpenJDK 8 JRE (GPL-2.0 with Classpath Exception). See [THIRD-PARTY-NOTICES.md](https://github.com/Codeuctivity/PdfAValidatorApi/blob/main/THIRD-PARTY-NOTICES.md) for licenses and source code.
