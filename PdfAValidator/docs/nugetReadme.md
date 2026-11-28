@@ -21,7 +21,7 @@ public static async Task ShouldGetDetailedReportFromPdfA()
     using var pdfAValidator = new PdfAValidator();
     var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf");
     Assert.True(result.Jobs.Job.ValidationReport.IsCompliant);
-    Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1A validation profile");
+    Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1a validation profile");
 }
 ```
 

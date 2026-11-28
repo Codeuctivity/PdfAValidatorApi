@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-	<TargetFrameworks>net8.0</TargetFrameworks>
+	<TargetFrameworks>net10.0</TargetFrameworks>
 	<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	<RepositoryUrl>https://github.com/Codeuctivity/PdfAValidatorApi</RepositoryUrl>
@@ -38,33 +38,83 @@
 	<None Include="docs\nugetReadme.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
-  <ItemGroup>
-	<None Remove="VeraPdf.zip" />
-  </ItemGroup>
+  <!--
+    veraPDF is no longer committed as a hand-made VeraPdf.zip. The PrepareVeraPdf target below downloads the
+    official installer for VeraPdfVersion, runs it headless and zips the result. Bump the version here (or pass
+    -p:VeraPdfVersion=x.y.z); the result is cached per version under obj/verapdf/.
+    Releases: https://software.verapdf.org/releases
+  -->
+  <PropertyGroup>
+	<VeraPdfVersion>1.30.1</VeraPdfVersion>
+	<VeraPdfReleaseFolder>$([System.Version]::Parse('$(VeraPdfVersion)').ToString(2))</VeraPdfReleaseFolder>
+	<VeraPdfInstallerUrl>https://software.verapdf.org/releases/$(VeraPdfReleaseFolder)/verapdf-greenfield-$(VeraPdfVersion)-installer.zip</VeraPdfInstallerUrl>
+	<VeraPdfWorkDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'verapdf', '$(VeraPdfVersion)'))</VeraPdfWorkDir>
+	<VeraPdfZip>$(VeraPdfWorkDir)VeraPdf.zip</VeraPdfZip>
+	<VeraPdfJava Condition="'$(VeraPdfJava)' == '' and '$(JAVA_HOME)' != ''">$([System.IO.Path]::Combine('$(JAVA_HOME)', 'bin', 'java'))</VeraPdfJava>
+	<VeraPdfJava Condition="'$(VeraPdfJava)' == ''">java</VeraPdfJava>
+  </PropertyGroup>
 
   <ItemGroup>
 	<None Remove="Java.zip" />
+	<None Remove="VeraPdfAutoInstall.xml" />
   </ItemGroup>
 
   <ItemGroup>
-	<EmbeddedResource Include="VeraPdf.zip" />
+	<EmbeddedResource Include="$(VeraPdfZip)" LogicalName="Codeuctivity.VeraPdf.zip" />
+	<AssemblyMetadata Include="VeraPdfVersion" Value="$(VeraPdfVersion)" />
   </ItemGroup>
+
+  <Target Name="PrepareVeraPdf" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'"
+		  Inputs="$(MSBuildProjectFullPath);$(MSBuildProjectDirectory)/VeraPdfAutoInstall.xml" Outputs="$(VeraPdfZip)">
+	<PropertyGroup>
+	  <_VeraPdfDownloadDir>$(VeraPdfWorkDir)download/</_VeraPdfDownloadDir>
+	  <_VeraPdfStage>$(VeraPdfWorkDir)stage/</_VeraPdfStage>
+	  <_VeraPdfOtherOs>$(VeraPdfWorkDir)other-os/</_VeraPdfOtherOs>
+	  <_VeraPdfTemplate>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/VeraPdfAutoInstall.xml'))</_VeraPdfTemplate>
+	  <!-- The installer only writes the start script of the OS it runs on. A second run with a faked os.name
+		   gets the other one, so the zip has both verapdf (Linux/macOS) and verapdf.bat (Windows). -->
+	  <_VeraPdfFakeOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">-Dos.name=Linux</_VeraPdfFakeOs>
+	  <_VeraPdfFakeOs Condition="!$([MSBuild]::IsOSPlatform('Windows'))">"-Dos.name=Windows 10"</_VeraPdfFakeOs>
+	  <_VeraPdfOtherScript Condition="$([MSBuild]::IsOSPlatform('Windows'))">verapdf</_VeraPdfOtherScript>
+	  <_VeraPdfOtherScript Condition="!$([MSBuild]::IsOSPlatform('Windows'))">verapdf.bat</_VeraPdfOtherScript>
+	</PropertyGroup>
+
+	<Message Importance="high" Text="Preparing veraPDF $(VeraPdfVersion) from $(VeraPdfInstallerUrl)" />
+
+	<DownloadFile SourceUrl="$(VeraPdfInstallerUrl)" DestinationFolder="$(_VeraPdfDownloadDir)" DestinationFileName="installer.zip" SkipUnchangedFiles="true" Retries="3" />
+	<Unzip SourceFiles="$(_VeraPdfDownloadDir)installer.zip" DestinationFolder="$(_VeraPdfDownloadDir)installer" SkipUnchangedFiles="true" />
+	<ItemGroup>
+	  <_VeraPdfInstallerJar Include="$(_VeraPdfDownloadDir)installer/**/verapdf-izpack-installer-*.jar" />
+	</ItemGroup>
+	<Error Condition="'@(_VeraPdfInstallerJar->Count())' != '1'" Text="Expected exactly one verapdf-izpack-installer-*.jar in $(VeraPdfInstallerUrl), found: @(_VeraPdfInstallerJar)" />
+
+	<RemoveDir Directories="$(_VeraPdfStage);$(_VeraPdfOtherOs)" />
+	<WriteLinesToFile File="$(VeraPdfWorkDir)auto-install.xml" Lines="$([MSBuild]::Escape($(_VeraPdfTemplate.Replace('__INSTALL_PATH__', '$(_VeraPdfStage)'))))" Overwrite="true" />
+	<WriteLinesToFile File="$(VeraPdfWorkDir)auto-install-other-os.xml" Lines="$([MSBuild]::Escape($(_VeraPdfTemplate.Replace('__INSTALL_PATH__', '$(_VeraPdfOtherOs)'))))" Overwrite="true" />
+
+	<Exec Command="&quot;$(VeraPdfJava)&quot; -jar &quot;@(_VeraPdfInstallerJar)&quot; &quot;$(VeraPdfWorkDir)auto-install.xml&quot;" />
+	<Exec Command="&quot;$(VeraPdfJava)&quot; $(_VeraPdfFakeOs) -jar &quot;@(_VeraPdfInstallerJar)&quot; &quot;$(VeraPdfWorkDir)auto-install-other-os.xml&quot;" />
+	<Copy SourceFiles="$(_VeraPdfOtherOs)$(_VeraPdfOtherScript)" DestinationFolder="$(_VeraPdfStage)" />
+
+	<!-- Installer bookkeeping, not needed at runtime -->
+	<RemoveDir Directories="$(_VeraPdfStage)Uninstaller" />
+	<Delete Files="$(_VeraPdfStage).installationinformation" />
+
+	<Error Condition="!Exists('$(_VeraPdfStage)verapdf') or !Exists('$(_VeraPdfStage)verapdf.bat')" Text="veraPDF install in $(_VeraPdfStage) is missing verapdf and/or verapdf.bat" />
+	<ZipDirectory SourceDirectory="$(_VeraPdfStage)" DestinationFile="$(VeraPdfZip)" Overwrite="true" />
+  </Target>
 
   <ItemGroup>
 	<EmbeddedResource Include="Java.zip" />
   </ItemGroup>
 
   <ItemGroup>
-	<PackageReference Include="SonarAnalyzer.CSharp" Version="9.12.0.78982">
+	<PackageReference Include="SonarAnalyzer.CSharp" Version="9.32.0.97167">
 	  <PrivateAssets>all</PrivateAssets>
 	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	</PackageReference>
-	<PackageReference Include="System.IO.Compression.ZipFile" Version="4.3.0" />
   </ItemGroup>
 
-  <ItemGroup>
-	<PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
-  </ItemGroup>
 
   <ItemGroup>
 	<None Include="NugetIcon.png" Pack="true" PackagePath="\" />

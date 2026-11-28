@@ -23,7 +23,7 @@ public static async Task ShouldGetDetailedReportFromPdfA()
     using var pdfAValidator = new PdfAValidator();
     var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf");
     Assert.True(result.Jobs.Job.ValidationReport.IsCompliant);
-    Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1A validation profile");
+    Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1a validation profile");
 }
 ```
 
@@ -38,10 +38,6 @@ Sample - e.g. use it in your unit test to check [PDF meta data](https://docs.ver
      Assert.Equal("LibreOffice 6.1", producerEntry.Value);
  }
 ```
-
-## Demo OpenApi - PdfAValidatorWebApi
-
-Give <https://pdfavalidator.azurewebsites.net> a try, but don't be disappointed if it is off-line. The demo azure account is running on limited budget.
 
 ## Dependencies
 
@@ -60,8 +56,11 @@ sudo update-alternatives --config java
 
 ## Development dependencies
 
-### Setup .net sdk ubuntu 22.04
+### Setup .NET 10 SDK on Ubuntu
 
 ```bash
-sudo apt install dotnet6
+# Ubuntu 24.04 needs the backports PPA first: sudo add-apt-repository ppa:dotnet/backports
+sudo apt install dotnet-sdk-10.0
 ```
+
+The build downloads and installs veraPDF (see `VeraPdfVersion` in `PdfAValidator/PdfAValidator.csproj`), so a Java runtime must be on the `PATH` or set via `JAVA_HOME` when building.

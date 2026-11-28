@@ -1,7 +1,6 @@
 ﻿using Codeuctivity;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -49,7 +48,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOffice.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf");
             Assert.True(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1A validation profile");
+            Assert.Equal("PDF/A-1a validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.StartsWith(@"<?xml version=""1.0"" encoding=""utf-8""?>", result.RawOutput);
         }
 
@@ -60,7 +59,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/PdfNonCompliant.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/PdfNonCompliant.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.Equal("PDF/A-1B validation profile", result.Jobs.Job.ValidationReport.ProfileName);
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.StartsWith(@"<?xml version=""1.0"" encoding=""utf-8""?>", result.RawOutput);
         }
 
@@ -80,7 +79,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOffice.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf", "-f 2b");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-2B validation profile");
+            Assert.Equal("PDF/A-2b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
         }
 
         [Fact]
@@ -110,7 +109,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOfficeNonPdfA.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOfficeNonPdfA.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.InRange(result.Jobs.Job.ValidationReport.Details.FailedRules, 1, 20);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.7.3");
         }
@@ -122,7 +121,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FontsNotEmbedded.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FontsNotEmbedded.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.3.5");
         }
 
@@ -147,10 +146,10 @@ namespace CodeuctivityTest
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/PdfxConformancePdfxNone.pdf");
             var taskResult = result.Jobs.Job.TaskResult;
             Assert.False(taskResult.IsSuccess);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.InRange(result.Jobs.Job.ValidationReport.Details.FailedRules, 1, 1);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.7.11");
-            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema.");
+            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema");
         }
 
         [Fact]
@@ -229,8 +228,9 @@ namespace CodeuctivityTest
             var pdfAValidator = new PdfAValidator();
             var task = pdfAValidator.ValidateWithDetailedReportAsync(tmpDirName, "");
 
-            bool completedTask = task.Wait(TimeSpan.FromMinutes(1));
+            var completedTask = task.Wait(TimeSpan.FromMinutes(1));
             Assert.True(completedTask);
+
             if (completedTask)
             {
                 var result = await task;
@@ -308,12 +308,7 @@ namespace CodeuctivityTest
         [Fact]
         public static async Task ShouldThrowExplainableExceptionOnTooLongCommandLineOnWindows()
         {
-            var expectedLocalizedMessage = "The command line is too long.";
-
-            if (CultureInfo.InstalledUICulture.Name.StartsWith("de"))
-            {
-                expectedLocalizedMessage = "Die Befehlszeile ist zu lang.";
-            }
+            var expectedLocalizedMessages = new[] { "The command line is too long.", "Die Befehlszeile ist zu lang." };
 
             if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
@@ -332,7 +327,8 @@ namespace CodeuctivityTest
 
             var actualException = await Assert.ThrowsAsync<VeraPdfException>(() => pdfAValidator.ValidateBatchWithDetailedReportAsync(tooLongFileList, string.Empty));
             Assert.Contains("Calling VeraPdf exited with 1 without any output.", actualException.Message);
-            Assert.Contains(expectedLocalizedMessage, actualException.Message);
+            var containsExpectedMessage = expectedLocalizedMessages.Any(actualException.Message.Contains);
+            Assert.True(containsExpectedMessage, "The exception message does not contain any of the expected localized messages.");
         }
 
         [Fact]
