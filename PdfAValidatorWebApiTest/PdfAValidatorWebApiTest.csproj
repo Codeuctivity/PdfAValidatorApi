@@ -1,13 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-	<TargetFrameworks>net8.0</TargetFrameworks>
+	<TargetFrameworks>net10.0</TargetFrameworks>
 	<IsPackable>false</IsPackable>
 	<Nullable>enable</Nullable>
 	<EnableNETAnalyzers>true</EnableNETAnalyzers>
-	<Version Condition="'$(CURRENT_API_VERSION)' != ''">$(CURRENT_VERSION)</Version>
-	<Version Condition="'$(CURRENT_API_VERSION)' == ''">0.0.1</Version>
-	<AssemblyVersion>$(Version)</AssemblyVersion>
-	<FileVersion>$(Version)</FileVersion>
   </PropertyGroup>
   <ItemGroup>
 	<PackageReference Include="coverlet.collector" Version="6.0.2">
@@ -16,7 +12,7 @@
 	</PackageReference>
 	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.0" />
 	<PackageReference Include="AngleSharp" Version="1.5.0" />
-	<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.8" />
+	<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
 	<PackageReference Include="SonarAnalyzer.CSharp" Version="9.32.0.97167">
 	  <PrivateAssets>all</PrivateAssets>
 	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -30,4 +26,16 @@
   <ItemGroup>
 	<ProjectReference Include="..\PdfAValidatorWebApi\PdfAValidatorWebApi.csproj" />
   </ItemGroup>
+
+  <!--
+	The static web assets manifest copied from PdfAValidatorWebApi holds absolute obj/ paths of the build machine and
+	makes the test host fail when the prebuilt tests run on another machine (CI builds once, tests on three OSes).
+	No test needs static web assets, so drop it from the test output.
+  -->
+  <Target Name="RemoveStaticWebAssetsManifest" AfterTargets="Build">
+	<ItemGroup>
+	  <_StaticWebAssetsManifestToRemove Include="$(OutDir)*.staticwebassets.runtime.json" />
+	</ItemGroup>
+	<Delete Files="@(_StaticWebAssetsManifestToRemove)" />
+  </Target>
 </Project>

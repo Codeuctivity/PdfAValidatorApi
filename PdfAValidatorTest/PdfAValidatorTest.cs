@@ -48,7 +48,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOffice.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf");
             Assert.True(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1A validation profile");
+            Assert.Equal("PDF/A-1a validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.StartsWith(@"<?xml version=""1.0"" encoding=""utf-8""?>", result.RawOutput);
         }
 
@@ -59,7 +59,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/PdfNonCompliant.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/PdfNonCompliant.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.Equal("PDF/A-1B validation profile", result.Jobs.Job.ValidationReport.ProfileName);
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.StartsWith(@"<?xml version=""1.0"" encoding=""utf-8""?>", result.RawOutput);
         }
 
@@ -79,7 +79,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOffice.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOffice.pdf", "-f 2b");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-2B validation profile");
+            Assert.Equal("PDF/A-2b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
         }
 
         [Fact]
@@ -109,7 +109,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FromLibreOfficeNonPdfA.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FromLibreOfficeNonPdfA.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.InRange(result.Jobs.Job.ValidationReport.Details.FailedRules, 1, 20);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.7.3");
         }
@@ -121,7 +121,7 @@ namespace CodeuctivityTest
             Assert.True(File.Exists("./TestPdfFiles/FontsNotEmbedded.pdf"));
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/FontsNotEmbedded.pdf");
             Assert.False(result.Jobs.Job.ValidationReport.IsCompliant);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.3.5");
         }
 
@@ -146,10 +146,10 @@ namespace CodeuctivityTest
             var result = await pdfAValidator.ValidateWithDetailedReportAsync("./TestPdfFiles/PdfxConformancePdfxNone.pdf");
             var taskResult = result.Jobs.Job.TaskResult;
             Assert.False(taskResult.IsSuccess);
-            Assert.True(result.Jobs.Job.ValidationReport.ProfileName == "PDF/A-1B validation profile");
+            Assert.Equal("PDF/A-1b validation profile", result.Jobs.Job.ValidationReport.ProfileName);
             Assert.InRange(result.Jobs.Job.ValidationReport.Details.FailedRules, 1, 1);
             Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Clause == "6.7.11");
-            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema.");
+            Assert.Contains(result.Jobs.Job.ValidationReport.Details.Rule, _ => _.Description == "The PDF/A version and conformance level of a file shall be specified using the PDF/A Identification extension schema");
         }
 
         [Fact]

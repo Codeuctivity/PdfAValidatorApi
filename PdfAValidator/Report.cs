@@ -328,6 +328,15 @@ namespace Codeuctivity
         public TaskResult TaskResult { get; set; } = new TaskResult();
 
         /// <summary>
+        /// Same as <see cref="TaskResult"/>. veraPDF 1.30 renamed the report element from taskResult to taskException;
+        /// this property only exists so that both names deserialize into <see cref="TaskResult"/>.
+        /// </summary>
+        [XmlElement(ElementName = "taskException")]
+        [System.Text.Json.Serialization.JsonIgnore]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public TaskResult TaskException { get => TaskResult; set => TaskResult = value; }
+
+        /// <summary>
         /// Duration details
         /// </summary>
         [XmlElement(ElementName = "duration")]
