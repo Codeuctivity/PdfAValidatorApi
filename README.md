@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/Codeuctivity/PdfAValidatorApi/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Codeuctivity/PdfAValidatorApi/actions/workflows/dotnet.yml) [![Nuget](https://img.shields.io/nuget/v/Codeuctivity.PdfaValidator.svg)](https://www.nuget.org/packages/Codeuctivity.PdfAValidator/) [![Donate](https://img.shields.io/static/v1?label=Paypal&message=Donate&color=informational)](https://www.paypal.com/donate?hosted_button_id=7M7UFMMRTS7UE)
 
-PdfAValidatorApi wraps calls to [VeraPdf](http://www.preforma-project.eu/pdfa-conformance-checker.html) in a .net standard assembly and as WebApi. Access VeraPdf from your unit tests or integrate it into your micro architecture. Works on Windows, Linux and MacOs.
+PdfAValidatorApi wraps calls to [VeraPdf](http://www.preforma-project.eu/pdfa-conformance-checker.html). Access VeraPdf from your unit tests or integrate it into your micro architecture. Works on Windows, Linux and MacOs.
 
 Sample - e.g. use it in your unit test to check compliance of some pdf:
 
@@ -45,13 +45,20 @@ Sample - e.g. use it in your unit test to check [PDF meta data](https://docs.ver
 
 Everything comes with the nuget package
 
-### Ubuntu
+### Linux and macOS
 
-Current PdfAValidatorApi depends on openjdk-11-jre and some .net version.
+Needs a Java runtime (8 or newer). veraPDF finds Java via `JAVA_HOME` or the `PATH`.
+
+Ubuntu:
 
 ```bash
-sudo apt install openjdk-11-jre
-sudo update-alternatives --config java
+sudo apt install default-jre
+```
+
+macOS:
+
+```bash
+brew install openjdk
 ```
 
 ## Third-party components
@@ -59,12 +66,5 @@ sudo update-alternatives --config java
 This package bundles veraPDF (GPL-3.0-or-later / MPL-2.0) and, for Windows, an OpenJDK 8 JRE (GPL-2.0 with Classpath Exception). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licenses and source code.
 
 ## Development dependencies
-
-### Setup .NET 10 SDK on Ubuntu
-
-```bash
-# Ubuntu 24.04 needs the backports PPA first: sudo add-apt-repository ppa:dotnet/backports
-sudo apt install dotnet-sdk-10.0
-```
 
 The build downloads and installs veraPDF (see `VeraPdfVersion` in `PdfAValidator/PdfAValidator.csproj`), so a Java runtime must be on the `PATH` or set via `JAVA_HOME` when building.
