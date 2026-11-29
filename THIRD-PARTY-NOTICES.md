@@ -17,6 +17,6 @@ into this library.
 - Use: Java runtime for veraPDF, Windows only (`Java.zip`)
 - License: GPL-2.0-only with the Classpath Exception (OpenJDK Assembly Exception).
   The full license texts (`LICENSE`, `ASSEMBLY_EXCEPTION`, `THIRD_PARTY_README`) are included in `Java.zip`.
-- Source: attached to every GitHub release of this package as `openjdk-jdk8u202-b08-source.tar.gz`
+- Source: attached to every GitHub release of this package from 4.0.335 on as `openjdk-jdk8u202-b08-source.tar.gz`
   (<https://github.com/Codeuctivity/PdfAValidatorApi/releases>); upstream tag:
   <https://github.com/AdoptOpenJDK/openjdk-jdk8u/tree/jdk8u202-b08>
